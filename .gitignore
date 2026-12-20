@@ -11,3 +11,9 @@
 !/static/*.js
 !/static/*.css
 !/static/index.html
+!/browser/
+!/browser/*.js
+!/browser/*.css
+!/browser/*.html
+!/browser/*-license.txt
+/browser/vision_wasm_internal.js
