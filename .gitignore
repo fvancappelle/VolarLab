@@ -1,0 +1,13 @@
+*
+!/.gitignore
+!/*.py
+!/*.cmd
+!/requirements.txt
+!/taxonomy.json
+!/r7.html
+!/rl6.html
+!/review75.html
+!/static/
+!/static/*.js
+!/static/*.css
+!/static/index.html
