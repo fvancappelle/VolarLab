@@ -1,0 +1,498 @@
+[
+  {
+    "code": "SEP",
+    "label": "Separate transverse paths",
+    "source": "Park et al. 2010",
+    "figure": "4",
+    "landmarks": "II III",
+    "definition": "II and III remain separate including branches"
+  },
+  {
+    "code": "ST",
+    "label": "Single transverse",
+    "source": "Biesecker et al. 2009",
+    "figure": "89",
+    "landmarks": "II III, margins",
+    "definition": "II and III coalesce into one transverse crease"
+  },
+  {
+    "code": "BR",
+    "label": "Bridged",
+    "source": "Biesecker et al. 2009",
+    "figure": "86",
+    "landmarks": "II III connector",
+    "definition": "A predominantly transverse connector links distinct transverse creases"
+  },
+  {
+    "code": "SY",
+    "label": "Sydney by extension",
+    "source": "Biesecker et al. 2009",
+    "figure": "91",
+    "landmarks": "II, ulnar edge",
+    "definition": "II reaches the ulnar palm margin"
+  },
+  {
+    "code": "PS",
+    "label": "Sydney by configuration",
+    "source": "Park et al. 2010",
+    "figure": "3C",
+    "landmarks": "trunk, distal parallel",
+    "definition": "Joined transverse trunk with an additional III"
+  },
+  {
+    "code": "SU",
+    "label": "Suwon",
+    "source": "Park et al. 2010",
+    "figure": "3D",
+    "landmarks": "trunk, proximal parallel",
+    "definition": "Joined transverse trunk with an additional II"
+  },
+  {
+    "code": "HK",
+    "label": "Hockey-stick by widening",
+    "source": "HPO HP:6000112",
+    "figure": "Teratology Primer 2",
+    "landmarks": "III, digits 2 and 3",
+    "definition": "III broadens and ends in the second interdigital space"
+  },
+  {
+    "code": "OPEN",
+    "label": "Open",
+    "source": "Park et al. 2010",
+    "figure": "2B",
+    "landmarks": "I II",
+    "definition": "I and II never meet"
+  },
+  {
+    "code": "CLOSE",
+    "label": "Closed",
+    "source": "Park et al. 2010",
+    "figure": "2A",
+    "landmarks": "I II",
+    "definition": "I and II share a segment"
+  },
+  {
+    "code": "MEET",
+    "label": "Meeting",
+    "source": "Park et al. 2010",
+    "figure": "2C",
+    "landmarks": "I II, radial edge",
+    "definition": "I and II touch at radial margin"
+  },
+  {
+    "code": "M1N",
+    "label": "Three present",
+    "source": "Mattison et al. 2015",
+    "figure": "Methods M1",
+    "landmarks": "I II III",
+    "definition": "All three principal creases present in usual configuration"
+  },
+  {
+    "code": "M1S",
+    "label": "Continuous single",
+    "source": "Mattison et al. 2015",
+    "figure": "1",
+    "landmarks": "II III margins",
+    "definition": "Transverse components form one uninterrupted line across palm"
+  },
+  {
+    "code": "M1V",
+    "label": "Incomplete or variant single",
+    "source": "Mattison et al. 2015",
+    "figure": "1",
+    "landmarks": "II III remnant",
+    "definition": "Rudimentary II, aligned connection or interrupted single course"
+  },
+  {
+    "code": "M1Y",
+    "label": "Sydney by ridge tolerance",
+    "source": "Mattison et al. 2015",
+    "figure": "1",
+    "landmarks": "II ulnar ridges",
+    "definition": "II terminates within two ridges of the ulnar edge"
+  },
+  {
+    "code": "M1I",
+    "label": "Variant Sydney",
+    "source": "Mattison et al. 2015",
+    "figure": "1",
+    "landmarks": "II digit 5 axis",
+    "definition": "Branch, gap or break in extended II or reach to fifth digit midline only"
+  },
+  {
+    "code": "ABS",
+    "label": "Absent principal",
+    "source": "Biesecker et al. 2009",
+    "figure": "85",
+    "landmarks": "entire expected corridor",
+    "definition": "One specified principal crease absent outside STPC"
+  },
+  {
+    "code": "ACC",
+    "label": "Accessory",
+    "source": "Park et al. 2010",
+    "figure": "5C",
+    "landmarks": "I II or III and companion",
+    "definition": "Parallel additional crease longer than half the principal path"
+  },
+  {
+    "code": "BRN",
+    "label": "Branched",
+    "source": "Park et al. 2010",
+    "figure": "5A",
+    "landmarks": "parent and junction",
+    "definition": "A branch departs from the principal course"
+  },
+  {
+    "code": "FORK",
+    "label": "Forked",
+    "source": "Park et al. 2010",
+    "figure": "5B",
+    "landmarks": "parent and limbs",
+    "definition": "Principal course splits into two limbs"
+  },
+  {
+    "code": "BREAK",
+    "label": "Broken",
+    "source": "Park et al. 2010",
+    "figure": "5D",
+    "landmarks": "gap endpoints",
+    "definition": "Straight parts separated by a gap"
+  },
+  {
+    "code": "CAS",
+    "label": "Cascade",
+    "source": "Park et al. 2010",
+    "figure": "5E",
+    "landmarks": "gap endpoints",
+    "definition": "Displaced parallel segments separated by a break"
+  },
+  {
+    "code": "MIN",
+    "label": "Minor crease",
+    "source": "Park et al. 2010",
+    "figure": "1",
+    "landmarks": "local grooves and major creases",
+    "definition": "Thin, separate, crossing or tapering into a major line"
+  },
+  {
+    "code": "SHALLOW",
+    "label": "Globally diminished",
+    "source": "Biesecker et al. 2009",
+    "figure": "87",
+    "landmarks": "whole palm",
+    "definition": "General loss of prominence across palm"
+  },
+  {
+    "code": "DEEP",
+    "label": "Deep creases",
+    "source": "Biesecker et al. 2009",
+    "figure": "88",
+    "landmarks": "whole palm",
+    "definition": "General excessive depth by clinical assessment"
+  },
+  {
+    "code": "OTHER",
+    "label": "Other configuration",
+    "source": "Dar et al. 1977",
+    "figure": "scheme, figure number unverified",
+    "landmarks": "whole palm",
+    "definition": "Pattern outside usual, single and Sydney families"
+  },
+  {
+    "code": "TURN",
+    "label": "Upturned endpoint",
+    "source": "VolarLab 7.1",
+    "figure": "VolarLab",
+    "landmarks": "III final tenth",
+    "definition": "Distal-directed terminal tangent exceeds 45 degrees from horizontal"
+  },
+  {
+    "code": "FLAT",
+    "label": "Transverse endpoint",
+    "source": "VolarLab 7.1",
+    "figure": "VolarLab",
+    "landmarks": "final tenth",
+    "definition": "Terminal tangent within 15 degrees of the transverse axis"
+  },
+  {
+    "code": "DOWN",
+    "label": "Wrist-directed endpoint",
+    "source": "VolarLab 7.1",
+    "figure": "VolarLab",
+    "landmarks": "final tenth",
+    "definition": "Terminal course exceeds 45 degrees toward wrist"
+  },
+  {
+    "code": "FADE",
+    "label": "Fading termination",
+    "source": "VolarLab 7.1",
+    "figure": "VolarLab",
+    "landmarks": "terminal support",
+    "definition": "Visible course loses contrast before endpoint can be located"
+  },
+  {
+    "code": "DENSE",
+    "label": "High secondary density",
+    "source": "VolarLab 7.1",
+    "figure": "VolarLab",
+    "landmarks": "aligned palm ROI",
+    "definition": "Upper quartile of archived secondary length measure"
+  },
+  {
+    "code": "GAP",
+    "label": "Possible interruption",
+    "source": "VolarLab 7.1",
+    "figure": "VolarLab",
+    "landmarks": "visible section",
+    "definition": "Trace record mentions interruption or break"
+  },
+  {
+    "code": "NEAR",
+    "label": "Close transverse sections",
+    "source": "VolarLab 7.1",
+    "figure": "VolarLab",
+    "landmarks": "II III",
+    "definition": "Minimum sampled II–III distance ≤0.03 W"
+  },
+  {
+    "code": "WIDE",
+    "label": "Wide visible span",
+    "source": "VolarLab 7.1",
+    "figure": "VolarLab",
+    "landmarks": "II or III",
+    "definition": "Transverse x range ≥0.90 W"
+  },
+  {
+    "code": "NODE",
+    "label": "Possible junction",
+    "source": "VolarLab 7.1",
+    "figure": "VolarLab",
+    "landmarks": "trace neighborhood",
+    "definition": "At least one archived near-junction"
+  },
+  {
+    "code": "START",
+    "label": "Close radial starts",
+    "source": "VolarLab 7.1",
+    "figure": "VolarLab",
+    "landmarks": "radial ends",
+    "definition": "I–II first points ≤0.03 W apart"
+  },
+  {
+    "code": "O1",
+    "label": "1 radial origin(s)",
+    "source": "Mattison et al. 2015",
+    "figure": "2",
+    "landmarks": "radial border",
+    "definition": "1 distinct major origins along radial border"
+  },
+  {
+    "code": "O2",
+    "label": "2 radial origin(s)",
+    "source": "Mattison et al. 2015",
+    "figure": "2",
+    "landmarks": "radial border",
+    "definition": "2 distinct major origins along radial border"
+  },
+  {
+    "code": "O3",
+    "label": "3 radial origin(s)",
+    "source": "Mattison et al. 2015",
+    "figure": "2",
+    "landmarks": "radial border",
+    "definition": "3 distinct major origins along radial border, including a clear thenar origin and both transverse starts"
+  },
+  {
+    "code": "TH0",
+    "label": "Thenar lines usual",
+    "source": "Palm reading and water divining",
+    "figure": "supplement 1",
+    "landmarks": "thenar eminence",
+    "definition": "usual thenar line quantity and prominence"
+  },
+  {
+    "code": "TH1",
+    "label": "Thenar lines mild",
+    "source": "Palm reading and water divining",
+    "figure": "supplement 1",
+    "landmarks": "thenar eminence",
+    "definition": "mild thenar line quantity and prominence"
+  },
+  {
+    "code": "TH2",
+    "label": "Thenar lines moderate or severe",
+    "source": "Palm reading and water divining",
+    "figure": "supplement 1",
+    "landmarks": "thenar eminence",
+    "definition": "moderate or severe thenar line quantity and prominence"
+  },
+  {
+    "code": "N1",
+    "label": "Separate trunks 1",
+    "source": "Park et al. 2010",
+    "figure": "4",
+    "landmarks": "II III and branches",
+    "definition": "Separate trunks with no connection"
+  },
+  {
+    "code": "N2",
+    "label": "Separate trunks 2",
+    "source": "Park et al. 2010",
+    "figure": "4",
+    "landmarks": "II III and branches",
+    "definition": "Separate trunks with connection via recurrent branches"
+  },
+  {
+    "code": "S1",
+    "label": "Single transverse 1",
+    "source": "Park et al. 2010",
+    "figure": "4",
+    "landmarks": "II III and branches",
+    "definition": "Single transverse with no branch"
+  },
+  {
+    "code": "S2",
+    "label": "Single transverse 2",
+    "source": "Park et al. 2010",
+    "figure": "4",
+    "landmarks": "II III and branches",
+    "definition": "Single transverse with proximal II arm"
+  },
+  {
+    "code": "S3",
+    "label": "Single transverse 3",
+    "source": "Park et al. 2010",
+    "figure": "4",
+    "landmarks": "II III and branches",
+    "definition": "Single transverse with distal III arm"
+  },
+  {
+    "code": "S4",
+    "label": "Single transverse 4",
+    "source": "Park et al. 2010",
+    "figure": "4",
+    "landmarks": "II III and branches",
+    "definition": "Single transverse with both arms"
+  },
+  {
+    "code": "S5",
+    "label": "Single transverse 5",
+    "source": "Park et al. 2010",
+    "figure": "4",
+    "landmarks": "II III and branches",
+    "definition": "Single transverse with junction via branches of II and III"
+  },
+  {
+    "code": "Y1",
+    "label": "Park Sydney 1",
+    "source": "Park et al. 2010",
+    "figure": "4",
+    "landmarks": "II III and branches",
+    "definition": "Park Sydney with no branch"
+  },
+  {
+    "code": "Y2",
+    "label": "Park Sydney 2",
+    "source": "Park et al. 2010",
+    "figure": "4",
+    "landmarks": "II III and branches",
+    "definition": "Park Sydney with proximal II arm"
+  },
+  {
+    "code": "Y3",
+    "label": "Park Sydney 3",
+    "source": "Park et al. 2010",
+    "figure": "4",
+    "landmarks": "II III and branches",
+    "definition": "Park Sydney with distal III arm"
+  },
+  {
+    "code": "Y4",
+    "label": "Park Sydney 4",
+    "source": "Park et al. 2010",
+    "figure": "4",
+    "landmarks": "II III and branches",
+    "definition": "Park Sydney with both arms"
+  },
+  {
+    "code": "Y5",
+    "label": "Park Sydney 5",
+    "source": "Park et al. 2010",
+    "figure": "4",
+    "landmarks": "II III and branches",
+    "definition": "Park Sydney with II and extra III linked by branches"
+  },
+  {
+    "code": "Y6",
+    "label": "Park Sydney 6",
+    "source": "Park et al. 2010",
+    "figure": "4",
+    "landmarks": "II III and branches",
+    "definition": "Park Sydney with II and extra III linked by recurrent branches"
+  },
+  {
+    "code": "JH",
+    "label": "Hockey-stick by direction",
+    "source": "Jones et al. 2010",
+    "figure": "2",
+    "landmarks": "III, digits 2 and 3",
+    "definition": "III bends distally and terminates between the index and middle fingers"
+  },
+  {
+    "code": "MID3",
+    "label": "Middle-directed longitudinal",
+    "source": "VolarLab 7.2 pilot",
+    "figure": "Proposed",
+    "landmarks": "Wrist to middle MCP axis",
+    "definition": "Independent central crease ascending toward the middle finger, including faint or interrupted examples."
+  },
+  {
+    "code": "WRIST",
+    "label": "Wrist-origin ascending",
+    "source": "VolarLab 7.2 pilot",
+    "figure": "Proposed",
+    "landmarks": "Wrist flexion fold",
+    "definition": "Prominent rising path visibly originating at the wrist. May also qualify as MID3."
+  },
+  {
+    "code": "DBL1",
+    "label": "Possible double Life",
+    "source": "VolarLab 7.2 pilot",
+    "figure": "Proposed",
+    "landmarks": "Primary and companion",
+    "definition": "Separate companion tracking the Life crease, even if weaker."
+  },
+  {
+    "code": "DBL2",
+    "label": "Possible double Head",
+    "source": "VolarLab 7.2 pilot",
+    "figure": "Proposed",
+    "landmarks": "Primary and companion",
+    "definition": "Separate companion tracking the Head crease, even if weaker."
+  },
+  {
+    "code": "DBL3",
+    "label": "Possible double Heart",
+    "source": "VolarLab 7.2 pilot",
+    "figure": "Proposed",
+    "landmarks": "Primary and companion",
+    "definition": "Separate companion tracking the Heart crease, even if weaker."
+  },
+  {
+    "code": "THREAD",
+    "label": "Threaded segment",
+    "source": "VolarLab 7.2 pilot",
+    "figure": "Proposed",
+    "landmarks": "Any major crease",
+    "definition": "Closely spaced strands splitting and rejoining locally. Record the parent and draw the affected interval."
+  },
+  {
+    "code": "EXTRA",
+    "label": "Other prominent crease",
+    "source": "VolarLab 7.2 pilot",
+    "figure": "Proposed",
+    "landmarks": "Palm width W",
+    "definition": "Additional independent strong crease outside the named groups."
+  }
+]

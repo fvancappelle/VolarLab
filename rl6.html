@@ -1,0 +1,76 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>VolarLab 6 · Morphology</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#163044;font:14px/1.48 'Segoe UI',sans-serif}header{background:#112a3c;color:white;padding:18px 3%;display:flex;align-items:center;gap:22px}strong{font-size:21px}header b{color:#69e8c6}main{display:grid;grid-template-columns:215px minmax(0,1fr);gap:22px;padding:22px 3%}nav button{width:100%;text-align:left;border:none;background:none;padding:10px;font-weight:550}button,input,select,a{font:inherit;color:inherit;padding:7px 10px;border:1px solid #d5dee4;border-radius:6px;background:white;max-width:100%}button,a{cursor:pointer}a{display:inline-block;text-decoration:none;color:#07736c;margin:3px}button:hover,a:hover,.on{background:#006c67;color:white}section{min-width:0}article{padding:18px;background:white;border-radius:12px;border:1px solid #e0e6ea;margin-bottom:12px;overflow:auto}h1,h2{margin:0 0 12px;letter-spacing:-.03em}h2{font-size:18px}small{display:block;color:#567081;margin:8px 0}.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}canvas{width:100%;touch-action:none;border-radius:8px}#palm,#paper{background:#132231}#paper{max-width:650px;cursor:crosshair}label{display:inline-block;margin-right:8px}table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px;width:100%}th,td{text-align:left;padding:7px;border-bottom:1px solid #edf1f4;white-space:nowrap}th{position:sticky;top:0;background:#f4f8fa}.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}#report{max-height:530px}#filters input{width:125px}#msg{color:#ac4533}#scatter{cursor:crosshair}pre{white-space:pre-wrap} @media(max-width:980px){main,.grid{display:block}nav button{width:auto}nav{margin-bottom:14px}}
+</style><header><strong>Volar<b>Lab</b></strong> Morphology &nbsp; / &nbsp; 6.0 <a href="/curvature" style="color:#69e8c6">Circle &amp; Curvature Research</a> <span style="margin-left:auto">Local research · exploratory</span></header>
+<main><nav id=tabs></nav><section><h1 id=title></h1><div id=msg></div><div id=work>
+<article id=filters class=bar></article>
+<div class=grid><article><div class=bar><button id=prev>←</button><button id=next>→</button><span id=count></span><a id=src target=_blank>Source ↗</a><button id=png>PNG</button></div><canvas id=palm width=960 height=960></canvas><div id=layers></div><small id=meta></small></article>
+<article><h2 id=sub>Aligned palm</h2><div id=values></div><canvas id=scatter width=720 height=400></canvas><small>Secondary length density → &nbsp; Junction density ↑ · click a point to inspect. Includes repeat views.</small><div class=bar><select id=stratum></select><select id=heat><option value=-1>Atlas layer</option><option value=0>Minor lines</option><option value=1>Junctions</option><option value=2>Gap candidates</option><option value=5>Curvature</option></select></div><small>Life • gold &nbsp; Head • cyan &nbsp; Heart • pink. Dashed paths are estimates. Bands show pointwise population spread.</small></article></div>
+<article id=report></article></div><div id=review hidden><article><div id=login class=bar><input id=user placeholder="Reviewer alias"><input id=pass type=password placeholder="8+ character password"><button id=enter>Sign in / register</button></div><div id=desk hidden><h2 id=progress></h2>
+<div class=bar><select id=kind><option>Life</option><option>Head</option><option>Heart</option><option>Alternative</option><option>Minor</option><option>Branch</option><option>Fork</option><option>Crossing</option><option>Gap</option><option>Junction</option></select><select id=visibility><option>Clear</option><option>Faint</option><option>Unobservable</option></select><select id=certainty><option>Observed</option><option>Reconstructed</option><option>Uncertain anatomy</option></select><button id=undo>Undo</button></div>
+<canvas id=paper width=960 height=960></canvas><div class=bar><input id=skip placeholder="Skip reason if no trace"><button id=pause>Save draft</button><button class=on id=finish>Complete & next</button><button id=leave>Log out</button></div></div></article></div></section></main>
+<script>
+const $=id=>document.getElementById(id),api=async(url,opt)=>{let r=await fetch('/v6/'+url,opt);if(!r.ok)throw Error('Request failed ('+r.status+'). Check your credentials, input or local files.');return r},json=async(...a)=>(await api(...a)).json()
+window.onunhandledrejection=e=>$('msg').textContent=e.reason.message
+const names=['Crease Network Explorer','Population Atlas','Individual Deviation Profile','Morphological Subtypes','Branching and Continuity','Minor Lines and Hyperlinearity','Bilateral Symmetry','Template Validation','Null Model Experiments','Blinded Manual Review','External Datasets','Research Results'],tables=['sources','fpca','deviations','fpca','branch_test','degradation','bilateral','prediction_summary','nulls','','external_audit','association'],opts=['Image','Principal','Minor','Skeleton','Nodes','Gaps','Alternatives','Average','Template','Local deviation','Bands','Landmarks'],colors={Life:'#ffca54',Head:'#24e1f4',Heart:'#ff69ad'},file=n=>'/v6/files/'+n,checked=i=>$('l'+i).checked
+let all=[],list=[],idx=0,mode=0,item,atlas,reviewed,heatmap,dots=[],generation=0,cur,lines=[],slot,photo,skel,ref,blindImg
+function tab(j){if(j===9){location.href='/network?blind';return}mode=j;$('title').textContent=names[j];[...$('tabs').children].forEach((b,k)=>b.className=j===k?'on':'');[3,4,5,6,7,8,9,10].forEach(k=>$('l'+k).checked=({1:[7,10],2:[8,9],4:[4,5,6],5:[3],7:[8]})[j]?.includes(k)||false);$('l2').checked=j===0||j===5;report();if(item)paint()}
+function esc(x){let a=document.createElement('span');a.textContent=x;return a.innerHTML}
+function tbl(rows){if(!rows.length)return 'No eligible records';return '<table><tr>'+Object.keys(rows[0]).map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+Object.values(r).map(x=>'<td>'+esc(x!==''&&isFinite(x)?+Number(x).toFixed(4):x)+'</td>').join('')+'</tr>').join('')+'</table>'}
+async function report(){let n=tables[mode],extra=['deviations','shape_deviations','creases'];let links=[n+'.csv','images.csv','creases.csv','atlas.json','summary.svg','summary.pdf','summary.png','report.md'].map(f=>'<a href="'+file(f)+'?save=1">'+f+'</a>').join('')
+let intro=mode===10?'Ghana · repository moderation. Palmar · augmented, source overlap, descriptive use only.':mode===7?'Block prediction · full-trace parameterization. Negative delta favours fixed template.':mode===3?'Exploratory PCA and mixture BIC. No validated subtypes.':'Dataset summaries · filters apply to the specimen view and scatter only.'
+$('report').innerHTML='<h2>'+esc(intro)+'</h2>'+links+'<div id=stats></div>'
+if(mode===2){$('stats').innerHTML=extra.map(k=>'<h2>'+k+'</h2>'+tbl(item?.scores[k]||[])).join('');return}
+let s=(await (await api('files/'+n+'.csv')).text()).trim().split(/\r?\n/),cols=s.shift().split(',')
+if(n===tables[mode])$('stats').innerHTML=tbl(s.slice(0,500).map(l=>Object.fromEntries(l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((x,i)=>[cols[i],x]))))+'<small>Showing up to 500 records. Download for full precision.</small>'}
+function img(src){return new Promise((ok,no)=>{let a=new Image;a.onload=()=>ok(a);a.onerror=no;a.src=src})}
+function line(c,p,col,width=.55,dash=[]){if(!p.length)return;c.strokeStyle=col;c.lineWidth=width;c.setLineDash(dash);c.beginPath();for(let [x,y] of p)c.lineTo(x,y);c.stroke();c.setLineDash([])}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function paint(){if(!item)return;let c=$('palm').getContext('2d');c.setTransform(5,0,0,5,0,0);c.fillStyle='#132231';c.fillRect(0,0,192,192);if(checked(0))c.drawImage(photo,0,0)
+if(checked(3)){c.globalAlpha=.5;c.drawImage(skel,0,0);c.globalAlpha=1}
+if(heatmap&&+$('heat').value>=0){let a=heatmap[$('heat').value],mx=Math.max(...a.flat(),.00001);a.forEach((r,y)=>r.forEach((v,x)=>{c.fillStyle='rgba(255,87,20,'+(.78*v/mx)+')';c.fillRect(x*8,y*8,8,8)}))}
+let g=item.graph;if(checked(2))for(let e of g.edges)if(!e[7].length&&e[3]>=6)line(c,e[2],'#80ffb3',.48)
+if(checked(4))for(let [x,y,d] of Object.values(g.nodes))if(d>=3)dot(c,x,y,1,'#ffb039')
+if(checked(5)||checked(6))for(let [a,b,,,,s] of g.gaps)if(checked(s>.8?5:6))line(c,[g.nodes[a],g.nodes[b]],s>.8?'#fb453b':'#ebadfa',.65,[1,1])
+if(checked(11))for(let [x,y] of item.lm)dot(c,x,y,1.3,'white')
+for(let r of ref||[]){if(r.by+' · '+r.group!==$('stratum').value)continue;let pts=r.mean.map(([x,y])=>[124*x,124*y]);if(checked(10))pts.forEach(([x,y],j)=>{c.globalAlpha=.035;dot(c,x,y,124*Math.hypot(...r.sd[j]),colors[r.crease]);c.globalAlpha=1});if(checked(7))line(c,pts,colors[r.crease],1,[2,1])}
+for(let [k,p] of item.paths){if(checked(1))line(c,p,colors[k],.95)
+let d=item.scores.shape_deviations?.find(r=>r.crease===k)
+if(d&&checked(9)){let v=JSON.parse(d.local);JSON.parse(d.template).forEach(([x,y],j)=>dot(c,x*124,y*124,1,'hsl('+Math.max(0,155-700*v[j])+',90%,55%)'))}
+let r=ref.find(z=>z.crease===k&&z.by==='all')
+if(checked(8)&&r){let [x,y]=p[0],u=p.at(-1)[0]-x,v=p.at(-1)[1]-y;line(c,r.shape.map(([a,b])=>[x+a*u-b*v,y+a*v+b*u]),'white',.7,[1,1])}}
+}
+async function show(n){let seq=++generation;if(!list.length){$('count').textContent='No matches';item=null;$('palm').width=960;$('scatter').width=720;$('values').textContent=$('meta').textContent='';$('src').removeAttribute('href');return}
+idx=(n+list.length)%list.length;let r=list[idx],i=r[0],base='/v6/photo/'+i+'/';let data=await Promise.all([json('item/'+i),img(base+'frame'),img(base+'sk'),json('maps/'+r[1])]);if(seq!==generation)return
+;[item,photo,skel,heatmap]=data;ref=atlas.filter(x=>x.dataset===r[1]);let sel=$('stratum'),old=sel.value;sel.replaceChildren(...[...new Set(ref.map(r=>r.by+' · '+r.group))].map(x=>new Option(x,x)));if([...sel.options].some(o=>o.value===old))sel.value=old
+$('src').href=base+'source';$('count').textContent=(idx+1)+' / '+list.length;$('meta').textContent=r.slice(0,7).join('  ·  ');$('sub').textContent=r[1]+' / '+r[4]+' · '+r[10]+' paths'
+let m=item.metrics;$('values').innerHTML=tbl([{minor:m.minor,junctions:m.junctions,gaps:m.gaps,entropy:m.entropy}])+tbl((item.scores.creases||[]).map(t=>({crease:t.crease,length:t.length,bend:t.bend,radius:t.radius||'—',near:t.near_junctions})))
+paint();plot();if(mode===2)report()}
+function plot(){let c=$('scatter').getContext('2d');c.clearRect(0,0,720,400);let mx=Math.max(1,...list.map(r=>+r[7])),my=Math.max(1,...list.map(r=>+r[8]));c.font='20px Segoe UI';c.fillStyle='#526878';c.fillText(my.toFixed(1),5,27);c.fillText(mx.toFixed(1),660,395);c.fillText('0',30,395);line(c,[[55,20],[55,365],[695,365]],'#859da8',2)
+dots=list.map(r=>[55+635*r[7]/mx,365-335*r[8]/my]);dots.forEach(([x,y])=>dot(c,x,y,3,'#127b8960'));dot(c,...dots[idx],8,'#df5f36')}
+function filter(){list=all.filter(r=>[1,2,3,4,5,6,11].every(k=>!$('f'+k).value||([2,3].includes(k)?r[k].includes($('f'+k).value):r[k]===$('f'+k).value))&&+$('sharp').value<=+r[9]&&(!$('morph').value||+$('morph').value<=+r[8])&&(!$('status').value||reviewed.includes(r[0])===($('status').value==='Reviewed')));show(0)}
+async function start(){
+names.forEach((name,j)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>tab(j);$('tabs').append(b)})
+$('layers').innerHTML=opts.map((x,j)=>'<label><input id=l'+j+' type=checkbox '+(j<3?'checked':'')+'>'+x+'</label>').join('')
+$('layers').onchange=$('heat').onchange=$('stratum').onchange=paint
+$('prev').onclick=()=>show(idx-1);$('next').onclick=()=>show(idx+1);$('png').onclick=()=>{let a=document.createElement('a');a.href=$('palm').toDataURL();a.download='VolarLab-view.png';a.click()}
+$('scatter').onclick=e=>{if(!list.length)return;let d=dots.map(([x,y])=>Math.hypot(x-e.offsetX*720/e.target.clientWidth,y-e.offsetY*400/e.target.clientHeight));show(d.indexOf(Math.min(...d)))}
+let v=await json('index');all=v.rows;reviewed=v.reviewed;atlas=await json('files/atlas.json')
+for(let [k,n] of Object.entries({1:'Dataset',2:'Participant',3:'Hand',4:'Side',5:'Gender',6:'Age',11:'Method'})){
+let a=document.createElement([2,3,6].includes(+k)?'input':'select');a.placeholder=n;a.title=n;a.id='f'+k
+if(a.tagName==='SELECT'){a.add(new Option(n,''));for(let z of new Set(all.map(r=>r[k])))if(z)a.add(new Option(z,z))}$('filters').append(a)}
+$('filters').insertAdjacentHTML('beforeend','<input id=sharp type=number min=0 placeholder="Min sharpness"><input id=morph type=number min=0 placeholder="Min junctions/W²"><select id=status><option value="">All statuses</option><option>Reviewed</option><option>Pending</option></select>');$('filters').onchange=filter;tab(0);filter()}
+function redraw(){let c=$('paper').getContext('2d');c.setTransform(5,0,0,5,0,0);c.drawImage(blindImg,0,0);for(let z of lines){line(c,z.points,colors[z.kind]||'#86ff9a',.6,z.certainty==='Observed'?[]:[1,1]);if(z.points.length===1)dot(c,...z.points[0],1,'#ffec70')}}
+async function post(data){$('msg').textContent='';let z=await json('review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});$('pass').value=''
+if(data.logout){location.reload();return}$('login').hidden=true
+if(z.complete){$('desk').hidden=true;$('msg').textContent='All reviews submitted.';return}
+$('desk').hidden=false;slot=z.slot;lines=z.record.lines||[];$('skip').value=z.record.skip||'';$('progress').textContent=z.completed+' / '+z.total+' complete';blindImg=await img('/v6/blind?'+Date.now());redraw()}
+function blind(){
+$('tabs').hidden=$('work').hidden=true;$('review').hidden=false;$('title').textContent=names[9];document.querySelector('main').style.display='block'
+$('enter').onclick=()=>post({name:$('user').value,password:$('pass').value});$('leave').onclick=()=>post({logout:true})
+for(let b of ['pause','finish'])$(b).onclick=()=>post({slot,record:{lines,skip:$('skip').value,done:b==='finish'}})
+$('undo').onclick=()=>{lines.pop();redraw()}
+let a=$('paper');a.onpointerdown=e=>{a.setPointerCapture(e.pointerId);cur={kind:$('kind').value,visibility:$('visibility').value,certainty:$('certainty').value,points:[]};lines.push(cur);a.onpointermove(e)}
+a.onpointermove=e=>{if(cur){cur.points.push([192*e.offsetX/a.clientWidth,192*e.offsetY/a.clientHeight]);redraw()}};a.onpointerup=a.onpointercancel=()=>cur=null}
+if(location.search==='?blind')blind();else start()
+</script>

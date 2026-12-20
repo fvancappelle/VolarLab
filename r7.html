@@ -1,0 +1,86 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>VolarLab 7 · Curvature</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#17374a;background:#edf2f4;font:14px/1.5 Segoe UI,sans-serif}header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:#102d40;color:white;padding:15px 3%;gap:24px}header b{font-size:21px}header a,header span{color:#71e1cf}main{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;margin:20px auto;width:95%;max-width:1520px}article{min-width:0;background:white;border:1px solid #d5e0e6;border-radius:12px;padding:18px}button,input,textarea,select{font:inherit;border:1px solid #bcd1d9;padding:6px;border-radius:6px;background:white;color:inherit;max-width:100%}button,select,summary{cursor:pointer}button:hover,button.primary{color:white;background:#00786f}h2,h3{margin:0 0 10px}canvas{width:100%;display:block;touch-action:none;margin:12px auto;border-radius:8px}#palm{max-width:590px;background:#233746}#plot{cursor:crosshair}label{white-space:nowrap;display:inline-block;margin:3px}a{color:#047c77;text-decoration:none}a:hover{text-decoration:underline}small,#status{color:#526b7a}#tags{overflow:auto;max-height:300px}#tags div{border-top:1px solid #e4eaee;padding:6px}#tags select{float:right}textarea{width:100%}summary{font-weight:bold;margin:10px 0}.metric{border-left:3px solid #0da596;padding-left:9px;min-width:100px}.metric b{font-size:19px;display:block}input{accent-color:#008576}#err{color:#a34820}#layers{font-weight:600}#suggest{background:#fff5e3;padding:8px}#exports{line-height:2}details img{width:100%}@media(max-width:850px){main{grid-template-columns:1fr}header{gap:10px}}
+</style>
+<header><b>Volar<span>Lab</span> 7.2</b> Circle &amp; Curvature Research <a href=/network>Networks</a><a href="/">Workspace</a></header>
+<main><article><div id=title>Loading local records…</div><canvas id=palm width=960 height=960></canvas><div id=layers></div><div class=row id=actions><button id=prev>←</button><button id=next>→</button><button id=opp>Opposite</button><a id=native target=_blank>Original</a><a id=png download=trace.png>Save PNG</a></div>
+<p id=qc></p><div class=row id=metrics></div><div id=ranks></div></article>
+<article><section id=explore><h2>Explore morphology</h2><div class=row><select id=source></select><select id=crease></select><label><input id=strict type=checkbox>Strict</label><label><input id=identified type=checkbox>Stable radius</label></div>
+<p class=row>X <select id=x></select> Y <select id=y></select><button id=pairs>Bilateral</button><button id=space>Transverse</button><button id=csv>CSV</button></p><canvas id=plot width=860 height=385></canvas><small id=count></small><p id=suggest></p></section>
+<h2>Classify &amp; trace</h2><div class=row><input placeholder="Reviewer code" id=observer size=14><input placeholder="Passphrase ≥ 8" id=pw type=password size=16><button id=login>Load review</button><span id=status></span></div>
+<p class=row><select id=pen><option>Inspect</option><option>Life</option><option>Head</option><option>Heart</option><option>Single transverse</option><option>Bridge</option><option>Branch</option><option>Alternate</option><option>Accessory</option><option value="MID3">Middle-directed longitudinal</option><option value="WRIST">Wrist-origin ascending</option><option value="DBL1">Possible double Life</option><option value="DBL2">Possible double Head</option><option value="DBL3">Possible double Heart</option><option value="THREAD">Threaded segment</option><option value="EXTRA">Other prominent crease</option></select><button id=undo>Undo stroke</button><small>Draw on image to store a separate correction.</small></p>
+<input id=search placeholder="Filter codes or definitions" style="width:100%"><div id=tags></div>
+<details open><summary>Additional creases · settings for next stroke</summary>
+<label>Strength vs principal <select id=strength><option>unclear</option><option>faint</option><option>moderate</option><option>comparable</option><option>stronger</option></select></label>
+<label>Origin <select id=origin72><option>unclear</option><option>wrist</option><option>central palm</option><option>palm edge</option><option>branch</option><option>cropped</option></select></label>
+<label>Parent <select id=parent72><option>unspecified</option><option>Life</option><option>Head</option><option>Heart</option><option>Other</option></select></label>
+<label>Strands <input type=number min=1 max=20 id=strands style="width:60px"></label>
+<div><small>Draw ascending lines from wrist toward fingers. Use one stroke per visible segment. Rate each tag independently below. Search “career” for MID3. Use unobservable for cropped regions.</small></div><div id=strokes></div></details>
+<textarea id=notes placeholder="Target crease, endpoint visibility, continuity, markings, alternate paths or reason for skipping"></textarea>
+<div class=row><button class=primary id=save>Save review</button><button id=skip>Skip doubtful</button><span id=err></span></div>
+<section hidden id=pub><div id=exports></div></section></article></main>
+<script>
+const $=i=>document.getElementById(i),blind=location.search.includes('blind'),ctx=$('palm').getContext('2d'),g=$('plot').getContext('2d'),num=x=>x==null?'—':Number(x.toPrecision(4)),options=(i,a)=>$(i).replaceChildren(...a.map(v=>new Option(v,v))),hide=i=>$(i).style.display='none'
+let rows=[],pts=[],d,img,id,seq=0,rev=0,paths=[],active,tax,who='',dirty=false,slot,enabled=new Set(['Trace','Geometric']),ready=false
+const colors={Trace:'#00ffe3',Algebraic:'#ff6191',Geometric:'#ffbd37',Line:'#c9ff55',Ellipse:'#da8cff',Shared:'#ffffff',Adjustable:'#f79135',Asymmetric:'#ed77fc',Opposite:'#7cbaff',Reflection:'#a8ecff',Residuals:'#ff6e52',Heat:'#d36030',Life:'#97e35b',Head:'#5d9dff',Heart:'#ff81c0'}
+async function api(url,x){let r=await fetch('/v7/'+url,x?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)}:{});if(!r.ok)throw Error('Request '+r.status+' • check reviewer, passphrase or reload');return r.json()}
+window.onunhandledrejection=e=>$('err').textContent=e.reason.message
+function path(p,c,w=3){ctx.beginPath();for(let [x,y] of p)ctx.lineTo(x*5,y*5);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()}
+function paint(){ctx.clearRect(0,0,960,960);if(img?.naturalWidth)ctx.drawImage(img,0,0,960,960)
+if(d)for(let k of enabled){let c=colors[k]||'white';if(d.layers[k])path(d.layers[k],c,5);if(d.circles[k]){ctx.beginPath();ctx.arc(...d.circles[k].map(a=>a*5),0,Math.PI*2);ctx.strokeStyle=c;ctx.lineWidth=3;ctx.stroke()}
+if(k=='Residuals')d.rays.forEach((v,i)=>path([v,d.layers.Trace[i]],c,3))
+if(k=='Heat')d.heat.slice(1).forEach((v,i)=>path(d.layers.Trace.slice(i,i+2),'hsl('+Math.max(0,Math.min(235,117-40*v))+',95%,57%)',9))}
+$('strokes').textContent=paths.map(u=>[u.name,u.strength,u.origin,u.parent,u.strands&&u.strands+' strands'].filter(Boolean).join(' · ')).join(' / ')
+for(let u of paths)path(u.points,colors[u.name]||'#ffeb64',4)}
+function photo(url){let a=img=new Image();a.onload=()=>{if(a===img){ready=true;paint()}};a.onerror=()=>{if(a===img){ready=!blind;paint();$('qc').textContent+=' • local photo unavailable'}};a.src=url}
+function clear(b={}){paths=b.paths||[];for(let k of ['strength','origin72','parent72'])$(k).selectedIndex=0;$('strands').value='';$('notes').value=b.notes||'';for(let s of document.querySelectorAll('#tags select'))s.value=b.tags?.[s.id.slice(2)]||'';dirty=false;$('err').textContent='';$('pen').value='Inspect';paint()}
+function leave(){return !dirty||confirm('Discard unsaved review?')}
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
+async function openTrace(i){if(i==null||!leave())return;let n=++seq;ready=false;img=d=null;clear();id=i;$('title').textContent='Loading…';let u=await api('trace/'+i);if(n!==seq)return;d=u;let r=d.row,b=rows[i]
+$('title').textContent=r.source+'   /   '+r.side+'   /   '+r.crease+'   •   #'+i
+$('layers').replaceChildren();for(let k of [...Object.keys(d.layers),...Object.keys(d.circles),'Residuals','Heat']){let l=document.createElement('label'),a=document.createElement('input');a.type='checkbox';a.checked=enabled.has(k);a.onchange=()=>{a.checked?enabled.add(k):enabled.delete(k);paint()};l.append(a,k);l.style.borderBottom='3px solid '+colors[k];$('layers').append(l)}
+$('qc').textContent=r.shape+' • '+(r.note||'Review continuity')+' • red = positive local curvature'
+$('metrics').innerHTML=['r_width','coverage','err','skew','k_width','k_sd','end_deg','Head_Life','Heart_Life','Head_Heart'].map(k=>'<div class=metric>'+k+'<b>'+num(b[k])+'</b></div>').join('')
+$('ranks').textContent='Hand percentiles   '+['length','bend','skew','err','centroid','fine','minor'].map(k=>k+' '+num(d.rank[k])).join('  ·  ')
+$('opp').disabled=d.opp==null;$('native').href='/v6/photo/'+r.image+'/source'
+$('suggest').textContent='Review prompts only   '+(['wide','near_pair','upturn','junction','break_proxy','dense','close_origin','piece_candidate'].filter(k=>b[k]).join(' · ')||'none')+'   /   Unmarked labels remain unassessed.'
+photo('/v6/photo/'+r.image+'/frame');plot();if(who)await loadLabels()}
+function plot(){let [x,y]=['x','y'].map(k=>$(k).value),a=rows.filter(b=>['source','crease'].every(k=>$(k).value=='All'||b[k]==$(k).value)&&(!$('strict').checked||b.strict)&&(!$('identified').checked||b.identifiable)&&Number.isFinite(b[x])&&Number.isFinite(b[y]))
+$('count').textContent=a.length+' points • select to inspect. Left/right are participant medians, filters apply to the displayed left example. Other views include repeats.'
+g.clearRect(0,0,860,385);pts=[];if(!a.length)return
+function scale(k,start,end){let v=a.map(r=>r[k]),lo=Math.min(...v),hi=Math.max(...v);g.fillStyle='#4b677a';g.font='17px Segoe UI';for(let j=0;j<=4;j++){let p=start+(end-start)*j/4;g.fillText(num(lo+(hi-lo)*j/4),k==x?p-20:0,k==x?378:p+4)}return t=>start+(t-lo)/(hi-lo||1)*(end-start)}
+let X=scale(x,96,805),Y=scale(y,340,20);g.strokeStyle='#b8cbd3';g.strokeRect(96,20,709,320)
+for(let r of a){let i=X(r[x]),j=Y(r[y]);pts.push([i,j,r.trace_id]);g.fillStyle='#00797080';g.beginPath();g.arc(i,j,4,0,7);g.fill()}
+let p=pts.find(v=>v[2]==id);if(p){g.strokeStyle='#df581c';g.lineWidth=3;g.beginPath();g.arc(p[0],p[1],8,0,7);g.stroke();g.lineWidth=1}}
+$('plot').onclick=e=>{let a=e.offsetX*860/e.target.clientWidth,b=e.offsetY*385/e.target.clientHeight,best=24,t;for(let [x,y,i] of pts){let z=Math.hypot(x-a,y-b);if(z<best){best=z;t=i}}openTrace(t)}
+$('png').onclick=()=>$('png').href=$('palm').toDataURL()
+$('csv').onclick=()=>{let a=document.createElement('a');a.download='view.csv';a.href=URL.createObjectURL(new Blob([[Object.keys(rows[0]),...pts.map(p=>Object.values(rows[p[2]]))].join('\n')]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+for(let k of ['source','crease','strict','identified','x','y'])$(k).onchange=plot
+for(let [k,x,y] of [['pairs','left','right'],['space','distance','overlap']])$(k).onclick=()=>{$('x').value=x;$('y').value=y;$('crease').value='Heart';plot()}
+for(let [k,v] of [['prev',-1],['next',1]])$(k).onclick=()=>{let j=pts.findIndex(p=>p[2]==id);openTrace(pts[j<0?0:(j+v+pts.length)%pts.length]?.[2])}
+$('opp').onclick=()=>openTrace(d.opp)
+function point(e){return [e.offsetX*192/e.target.clientWidth,e.offsetY*192/e.target.clientHeight]}
+$('palm').onpointerdown=e=>{if(!ready||$('pen').value=='Inspect')return;e.target.setPointerCapture(e.pointerId);active={strength:$('strength').value,origin:$('origin72').value,parent:$('parent72').value,strands:$('strands').validity.valid?Number($('strands').value)||null:null,name:$('pen').value,points:[point(e)]};paths.push(active);dirty=true}
+$('palm').onpointermove=e=>{if(active){active.points.push(point(e));paint()}}
+$('palm').onlostpointercapture=()=>active=null
+$('undo').onclick=()=>{paths.pop();dirty=true;paint()}
+$('search').oninput=()=>{for(let v of $('tags').children)v.hidden=!v.dataset.text.includes($('search').value.toLowerCase())}
+$('notes').oninput=()=>dirty=true
+function body(){let tags={};for(let a of tax){let v=$('t_'+a.code).value;if(v)tags[a.code]=v}return {tags,paths,notes:$('notes').value,version:'7.2',frame:192}}
+async function loadLabels(){let n=seq,u=await api('labels/'+id,{observer:who});if(n==seq){rev=u.rev;clear(u.body);$('status').textContent=who+' • revision '+rev}}
+async function blindStep(x){let u=await api('review',x);slot=u.slot;ready=false;img=null;clear();$('title').textContent=slot+' of '+u.total+' completed';if(slot<u.total)photo('/v7/frame?slot='+slot)}
+$('login').onclick=async()=>{if(!leave())return;who=$('observer').value.trim();if(blind){await blindStep({name:who,password:$('pw').value});$('pw').value=''}else if(d)await loadLabels()}
+async function save(skip){if(!ready||!who||who!=$('observer').value.trim())return $('err').textContent='Load reviewer first'
+if(blind){await blindStep({slot,rating:{...body(),skip}});return}
+let n=seq,u=await api('labels/'+id,{observer:who,rev,body:body()});if(n===seq){rev=u.rev;dirty=false;$('status').textContent='Saved • revision '+rev}}
+$('save').onclick=()=>save(false);$('skip').onclick=()=>save(true)
+async function init(){
+if(blind){for(let k of ['actions','pub','explore'])hide(k);document.querySelector('header').textContent='VolarLab   /   Source-hidden review';$('title').textContent='Enter your reviewer code and passphrase. New codes create local accounts.'}
+else{hide('skip');hide('pw')}
+tax=await api('taxonomy');for(let a of tax){let div=document.createElement('div');div.dataset.text=Object.values(a).join(' ').toLowerCase();div.innerHTML='<select id=t_'+a.code+'><option value="">Unrated</option><option>yes</option><option>no</option><option>uncertain</option><option>unobservable</option></select><b>'+a.code+' · '+a.label+'</b><br>'+a.definition+'<br><small>'+a.source+' · '+a.figure+' · '+a.landmarks+'</small>';div.firstChild.onchange=()=>dirty=true;$('tags').append(div)}
+if(blind)return
+rows=await api('index');for(let k of ['source','crease'])options(k,['All',...new Set(rows.map(r=>r[k]))])
+for(let k of ['x','y'])options(k,Object.keys(rows[0]).filter(c=>rows.some(r=>Number.isFinite(r[c]))))
+$('source').value=rows[0].source;$('crease').value='Heart';$('x').value='bend';$('y').value='err';plot();await openTrace(Number(new URLSearchParams(location.search).get('trace')??0))}
+init()
+</script>

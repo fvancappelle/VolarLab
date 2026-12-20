@@ -1,0 +1,69 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>VolarLab 7.5 • Heart review</title>
+<style>
+*{box-sizing:border-box}body{background:#101b27;color:#edf6fb;font:15px system-ui;margin:0 auto;max-width:1450px;padding:12px 2vw}
+header,nav,footer,section{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0}
+strong{font-size:20px;letter-spacing:-.4px}small,aside{color:#a7bfce;font-size:13px}
+button,input,select{border:1px solid #415667;background:#1a2e3e;border-radius:7px;padding:8px 12px;color:inherit;font:inherit}
+button,select{cursor:pointer}button:hover,select:hover{border-color:#5ce2d2}
+button.active,#download{color:#062d30;background:#75e8d1}#slots{display:flex;gap:5px;margin-left:auto}#slots button{padding:7px 11px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:auto;max-width:min(100%,125vh)}
+canvas{width:100%;display:block;border-radius:7px;touch-action:manipulation}
+label{color:#b0cadb}#memo{flex:auto;min-width:140px}#qc{margin-left:auto;color:#ffdd91}#tip{color:#ffdc94}section{justify-content:center}
+@media(max-width:780px){main{grid-template-columns:1fr}#slots{margin:0}body{font-size:13px}}
+</style>
+<header><strong>VolarLab <small>7.5</small> &nbsp; Heart crease</strong><span id=who></span><div id=slots></div><button id=download>Export ratings</button></header>
+<nav><button id=prev>←</button><button id=next>→</button><select id=mode><option value=contrast>Local contrast</option><option value=flat>Lighting corrected</option><option value=gray>Grayscale</option></select>
+<select id=layer><option value=target>Review trace</option><option value=all>Compare all runs</option><option value=gray>Grayscale run</option><option value=contrast>Contrast run</option><option value=flat>Lighting run</option><option value=none>Hide lines</option></select>
+<button id=stats>Show consistency</button><small id=qc></small></nav>
+<main><div><section>Unmarked view</section><canvas id=raw width=880 height=928></canvas></div><div><section id=legend></section><canvas id=view width=880 height=928></canvas></div></main>
+<footer><button id=mark>Mark endpoint</button><button id=reset>Clear mark</button><select id=vote><option>Unrated</option><option>Accept</option><option>Reject</option><option>Unsure</option></select><input id=memo placeholder="Notes for the review trace"><span id=saved></span></footer>
+<aside id=tip></aside><aside>← → navigate · Hold the right image to hide lines. Rate the review trace. Switching lighting never moves it. Export before closing.</aside>
+<script>
+const data=/*DATA*/, $=id=>document.getElementById(id), storage='ridge75-'+data.map(x=>x.slot).join('-'),colors={gray:'#49afff',flat:'#ff67d2',contrast:'#ffd629',target:'#00ffe3'}
+let i=0,im,marking=false,show=false,ratings={}
+try{ratings=JSON.parse(localStorage.getItem(storage)||'{}')}catch{}
+function keep(){
+ ratings[i]={position:i+1,slot:data[i].slot,rating:$('vote').value,note:$('memo').value,endpoint:ratings[i]?.endpoint||null,review:data[i].kind,display:$('mode').value}
+ try{localStorage.setItem(storage,JSON.stringify(ratings));$('saved').textContent='Saved locally'}catch{$('saved').textContent='Export to save'}
+ tabs()
+}
+function tabs(){ $('slots').innerHTML='';data.forEach((v,j)=>{let b=document.createElement('button');b.textContent=(j+1)+({Accept:' ✓',Reject:' ×',Unsure:' ?'}[ratings[j]?.rating]||'');b.className=i===j?'active':'';b.onclick=()=>openAt(j);$('slots').append(b)})}
+function render(hide=false){
+ if(!im.naturalWidth)return
+ const d=data[i],k=$('layer').value,all=k==='all'
+ for(let id of ['raw','view']){
+ let g=$(id).getContext('2d');g.drawImage(im,0,0)
+ if(id==='raw'||hide)continue
+ for(let key of all?['gray','flat','contrast']:[k]){
+ let p=key==='target'?d.target:d.paths[key];if(!p)continue
+ g.beginPath();for(let [x,y] of p)g.lineTo(x*4,y*4)
+ g.strokeStyle=colors[key];g.lineWidth=all?({gray:8,flat:5,contrast:2})[key]:3;g.stroke()
+ for(let [x,y] of [p[0],p.at(-1)]){g.beginPath();g.arc(x*4,y*4,7,0,7);g.stroke()}
+ }
+ let m=ratings[i]?.endpoint;if(m){g.beginPath();g.arc(m.x*4,m.y*4,10,0,7);g.strokeStyle='#ff365e';g.lineWidth=3;g.stroke()}
+ }
+ $('legend').innerHTML=all?'<span style="color:#49afff">Gray</span> · <span style="color:#ff67d2">Lighting</span> · <span style="color:#ffd629">Contrast</span>':k==='target'?d.kind:$('layer').selectedOptions[0].text
+}
+function photo(){let pic=im=new Image();pic.onload=()=>{if(pic===im)render()};pic.src='data:image/png;base64,'+data[i].images[$('mode').value]}
+function stats(){let d=data[i];$('stats').textContent=show?'Hide consistency':'Show consistency';$('qc').textContent=show?d.p95==null?d.status:d.status+' · Path P95 '+d.p95?.toFixed(1)+'% · Start '+d.start?.toFixed(1)+'% · End '+d.end?.toFixed(1)+'% of width':''}
+function openAt(j){
+ i=(j+data.length)%data.length;marking=false;$('tip').textContent='';$('saved').textContent=''
+ $('who').textContent='Palm '+(i+1)+' / '+data.length+' · '+(data[i].kept?'Retained':'New')
+ $('layer').value='target';$('vote').value=ratings[i]?.rating||'Unrated';$('memo').value=ratings[i]?.note||''
+ tabs();photo();stats()
+}
+$('stats').onclick=()=>{show=!show;stats()};$('layer').onchange=()=>render();$('mode').onchange=photo
+$('prev').onclick=()=>openAt(i-1);$('next').onclick=()=>openAt(i+1)
+$('vote').onchange=$('memo').oninput=keep
+$('mark').onclick=()=>{marking=true;$('tip').textContent='Click the intended endpoint on either image.'}
+$('reset').onclick=()=>{marking=false;if(ratings[i])ratings[i].endpoint=null;keep();render();$('tip').textContent=''}
+for(let id of ['raw','view'])$(id).onpointerdown=e=>{
+ if(!im.naturalWidth)return
+ if(marking){marking=false;let r=e.target.getBoundingClientRect();keep();ratings[i].endpoint={x:(e.clientX-r.left)*220/r.width,y:(e.clientY-r.top)*232/r.height,frame:'aligned wide 220x232'};keep();render();$('tip').textContent='Red ring marks your endpoint.'}
+ else if(id==='view'){e.target.setPointerCapture(e.pointerId);render(true)}
+}
+$('view').onlostpointercapture=()=>render()
+$('download').onclick=()=>{let a=document.createElement('a');let rows=data.map((d,j)=>ratings[j]||{position:j+1,slot:d.slot,rating:'Unrated'});a.href=URL.createObjectURL(new Blob([JSON.stringify({version:'7.5',ratings:rows},null,2)],{type:'application/json'}));a.download='VolarLab_review75.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+onkeydown=e=>{if(e.target.matches('input,select'))return;if(e.key==='ArrowRight')openAt(i+1);if(e.key==='ArrowLeft')openAt(i-1)}
+openAt(0)
+</script>
